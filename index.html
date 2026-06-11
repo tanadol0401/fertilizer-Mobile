@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ส่งข้อมูลปุ๋ย</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background: #181b1f;
+      color: white;
+      font-family: sans-serif;
+      padding: 20px;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    label { display: block; margin-top: 14px; margin-bottom: 6px; color: #aaa; font-size: 13px; }
+    input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 9px 10px;
+      background: #2c2f35;
+      border: 1px solid #444;
+      color: white;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    .key-row { display: flex; gap: 8px; align-items: flex-end; }
+    .key-row input { flex: 1; }
+    .btn-save {
+      padding: 9px 14px;
+      background: #1e6fbf;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .btn-save:hover { background: #1a5fa0; }
+    #key-status { font-size: 12px; color: #f5a623; margin-top: 5px; min-height: 16px; }
+    .divider { border: none; border-top: 1px solid #333; margin: 18px 0; }
+    .field-tag { font-size: 11px; color: #555; text-align: right; margin-top: -14px; margin-bottom: 8px; }
+    .fert-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 4px; }
+    .fert-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 1px solid #444;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #2c2f35;
+      transition: border-color 0.15s;
+      user-select: none;
+    }
+    .fert-item:hover { border-color: #666; }
+    .fert-item:focus { outline: 2px solid #1e6fbf; outline-offset: 2px; }
+    .fert-item.selected { border: 1.5px solid #1e6fbf; background: #1a2a3a; }
+    .fert-item .npk { font-size: 15px; font-weight: bold; color: white; min-width: 80px; font-family: monospace; }
+    .fert-item .desc { font-size: 13px; color: #aaa; }
+    .fert-item .radio {
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid #666;
+      background: #2c2f35;
+      flex-shrink: 0;
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .fert-item.selected .radio { border-color: #1e6fbf; background: #1e6fbf; }
+    .fert-item.selected .radio::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: white; display: block; }
+    #customFertRow { margin-top: 8px; display: none; }
+    .submit-btn {
+      margin-top: 20px;
+      padding: 11px;
+      background: #ff6600;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .submit-btn:hover { background: #e05500; }
+    #status { margin-top: 12px; font-size: 13px; min-height: 18px; }
+  </style>
+</head>
+<body>
+
+  <label>🔑 Write API Key</label>
+  <div class="key-row">
+    <input type="text" id="apikey" placeholder="ใส่ Write API Key">
+    <button class="btn-save" onclick="saveKey()">💾 บันทึก</button>
+  </div>
+  <div id="key-status"></div>
+
+  <hr class="divider">
+
+  <label>🌿 สูตรปุ๋ย</label>
+  <div class="fert-list" role="radiogroup" aria-label="สูตรปุ๋ย">
+    <div class="fert-item" data-value="16-20-0" onclick="selectFert(this)" role="radio" aria-checked="false" tabindex="0">
+      <span class="npk">16-20-0</span>
+      <span class="desc">เร่งราก / ต้นกล้า</span>
+      <span class="radio" aria-hidden="true"></span>
+    </div>
+    <div class="fert-item" data-value="46-0-0" onclick="selectFert(this)" role="radio" aria-checked="false" tabindex="0">
+      <span class="npk">46-0-0</span>
+      <span class="desc">ยูเรีย — เร่งใบ</span>
+      <span class="radio" aria-hidden="true"></span>
+    </div>
+    <div class="fert-item" data-value="16-16-16" onclick="selectFert(this)" role="radio" aria-checked="false" tabindex="0">
+      <span class="npk">16-16-16</span>
+      <span class="desc">สูตรกลาง</span>
+      <span class="radio" aria-hidden="true"></span>
+    </div>
+    <div class="fert-item" data-value="0-0-60" onclick="selectFert(this)" role="radio" aria-checked="false" tabindex="0">
+      <span class="npk">0-0-60</span>
+      <span class="desc">โพแทสเซียม — ออกรวง</span>
+      <span class="radio" aria-hidden="true"></span>
+    </div>
+    <div class="fert-item" data-value="custom" onclick="selectFert(this)" role="radio" aria-checked="false" tabindex="0">
+      <span class="npk" style="font-family:sans-serif">กำหนดเอง</span>
+      <span class="desc">ระบุ N-P-K เอง</span>
+      <span class="radio" aria-hidden="true"></span>
+    </div>
+  </div>
+  <div class="field-tag">→ field5</div>
+
+  <div id="customFertRow">
+    <label>ระบุสูตร N-P-K</label>
+    <input type="text" id="customFert" placeholder="เช่น 15-15-15">
+  </div>
+
+  <label>⚖️ น้ำหนักปุ๋ย (กก.)</label>
+  <input type="number" id="fertWeight" placeholder="เช่น 25" min="0" step="0.5">
+  <div class="field-tag">→ field6</div>
+
+  <button class="submit-btn" onclick="sendData()">📤 ส่งข้อมูล</button>
+  <div id="status"></div>
+
+<script>
+  const KEY_STORAGE = "ts_write_key";
+  let selectedFert = "";
+
+  window.onload = function() {
+    const saved = localStorage.getItem(KEY_STORAGE);
+    if (saved) {
+      document.getElementById("apikey").value = saved;
+      document.getElementById("key-status").innerText = "✅ ใช้ key ที่บันทึกไว้";
+    }
+  };
+
+  function saveKey() {
+    const key = document.getElementById("apikey").value.trim();
+    if (!key) { document.getElementById("key-status").innerText = "❌ กรุณาใส่ API Key"; return; }
+    localStorage.setItem(KEY_STORAGE, key);
+    document.getElementById("key-status").innerText = "✅ บันทึก Key แล้ว";
+  }
+
+  function selectFert(el) {
+    document.querySelectorAll(".fert-item").forEach(i => {
+      i.classList.remove("selected");
+      i.setAttribute("aria-checked", "false");
+    });
+    el.classList.add("selected");
+    el.setAttribute("aria-checked", "true");
+    selectedFert = el.dataset.value;
+    document.getElementById("customFertRow").style.display = selectedFert === "custom" ? "block" : "none";
+  }
+
+  document.querySelectorAll(".fert-item").forEach(el => {
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectFert(el); }
+    });
+  });
+
+  function getFertValue() {
+    if (selectedFert === "custom") return document.getElementById("customFert").value.trim();
+    return selectedFert;
+  }
+
+  function sendData() {
+    const key    = document.getElementById("apikey").value.trim();
+    const fert   = getFertValue();
+    const weight = document.getElementById("fertWeight").value.trim();
+
+    if (!key)    { setStatus("❌ กรุณาใส่ Write API Key", "#f85149"); return; }
+    if (!fert)   { setStatus("❌ กรุณาเลือกสูตรปุ๋ย", "#f85149"); return; }
+    if (!weight) { setStatus("❌ กรุณาใส่น้ำหนัก", "#f85149"); return; }
+
+    const fertNum = fert.replace(/-/g, "");
+    setStatus("กำลังส่ง...", "#aaa");
+    fetch(`https://api.thingspeak.com/update?api_key=${key}&field5=${encodeURIComponent(fertNum)}&field6=${encodeURIComponent(weight)}`)
+      .then(r => r.text())
+      .then(res => {
+        if (res === "0") {
+          setStatus("❌ ส่งไม่สำเร็จ (รอ 15 วิแล้วลองใหม่)", "#f85149");
+        } else {
+          setStatus(`✅ ส่งสำเร็จ! สูตร ${fert} → ${fertNum} / ${weight} กก. (Entry: ${res})`, "#73bf69");
+        }
+      })
+      .catch(e => setStatus("❌ Error: " + e, "#f85149"));
+  }
+
+  function setStatus(msg, color) {
+    const el = document.getElementById("status");
+    el.innerText = msg;
+    el.style.color = color;
+  }
+</script>
+</body>
+</html>
