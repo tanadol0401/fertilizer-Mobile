@@ -127,7 +127,7 @@
       <span class="radio" aria-hidden="true"></span>
     </div>
   </div>
-  <div class="field-tag">→ field5</div>
+  <div class="field-tag">→ field2</div>
 
   <div id="customFertRow">
     <label>ระบุสูตร N-P-K</label>
@@ -136,7 +136,7 @@
 
   <label>⚖️ น้ำหนักปุ๋ย (กก.)</label>
   <input type="number" id="fertWeight" placeholder="เช่น 25" min="0" step="0.5">
-  <div class="field-tag">→ field6</div>
+  <div class="field-tag">→ field1</div>
 
   <button class="submit-btn" onclick="sendData()">📤 ส่งข้อมูล</button>
   <div id="status"></div>
@@ -193,7 +193,7 @@
 
     const fertNum = fert.replace(/-/g, "");
     setStatus("กำลังส่ง...", "#aaa");
-    fetch(`https://api.thingspeak.com/update?api_key=${key}&field5=${encodeURIComponent(fertNum)}&field6=${encodeURIComponent(weight)}`)
+    fetch(`https://api.thingspeak.com/update?api_key=${key}&field1=${encodeURIComponent(weight)}&field2=${encodeURIComponent(fertNum)}`)
       .then(r => r.text())
       .then(res => {
         if (res === "0") {
